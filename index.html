@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>الصفحة الرئيسية</title>
+
+  <!-- التصميم الجديد -->
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827ee; /* gray-900 */
+      --muted:#94a3b8; /* slate-400 */
+      --txt:#e5e7eb; /* gray-200 */
+      --acc:#22c55e; /* green-500 */
+      --warn:#f59e0b; /* amber-500 */
+      --danger:#ef4444; /* red-500 */
+      --primary:#3b82f6; /* blue-500 */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background: radial-gradient(1000px 600px at 80% -10%, #1f2937 0%, transparent 60%),
+                  radial-gradient(900px 500px at -10% 110%, #111827 0%, transparent 60%),
+                  var(--bg);
+      color:var(--txt);font-family:"Cairo", system-ui, sans-serif;
+    }
+    .app{width:min(980px,92vw)}
+    .title{font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:.3px;margin:0 0 16px}
+    .subtitle{color:var(--muted);margin:-4px 0 24px;font-size:clamp(14px,2.2vw,16px)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)
+    }
+    .btn{
+      appearance:none;border:none;border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer;
+      color:#fff;background:var(--primary);transition:.2s;box-shadow:0 6px 14px rgba(59,130,246,.35)
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:#334155}
+    .btn.warn{background:var(--warn)}
+    .btn.danger{background:var(--danger)}
+    .btn.success{background:var(--acc)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .input{
+      width:100%;padding:14px 14px;border-radius:12px;background:#0b1220;
+      border:1px solid rgba(255,255,255,.08);color:var(--txt);outline:none
+    }
+    .hint{font-size:12px;color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);font-size:12px;background:rgba(255,255,255,.04)}
+    .pill.good{border-color:#1d4ed8}
+    .pill.warn{border-color:var(--warn)}
+    .pill.bad{border-color:var(--danger)}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);margin:14px 0}
+    .footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+    /* small helper */
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1 class="title">مرحباً بك 👋</h1>
+    <p class="subtitle">اختر صفحة لإدارتك</p>
+
+    <div class="grid">
+      <!-- زر يودّي b.html -->
+      <div class="card">
+        <h3>صفحة الأسعار</h3>
+        <p class="hint">عرض أسعار الكتب</p>
+        <button class="btn" onclick="location.href='b.html'">اذهب إلى b.html</button>
+      </div>
+
+      <!-- زر يظهر الحاسبة -->
+      <div class="card">
+        <h3>حاسبة الباقي</h3>
+        <p class="hint">احسب الباقي للزبون</p>
+        <button class="btn success" onclick="document.getElementById('calc').classList.remove('hidden')">افتح الحاسبة</button>
+      </div>
+    </div>
+
+    <!-- جزء الحاسبة -->
+    <div id="calc" class="card hidden" style="margin-top:20px;">
+      <h2>حاسبة الباقي</h2>
+      <input type="number" id="total" class="input" placeholder="أدخل سعر الكتاب"><br><br>
+      <input type="number" id="paid" class="input" placeholder="المبلغ المدفوع"><br><br>
+      <button class="btn success" onclick="calculate()">احسب</button>
+      <div class="divider"></div>
+      <p id="result" style="font-weight:bold"></p>
+    </div>
+
+    <p class="footer">© مكتبتنا 2025</p>
+  </div>
+
+  <script>
+    function calculate() {
+      let total = parseFloat(document.getElementById("total").value);
+      let paid = parseFloat(document.getElementById("paid").value);
+      let baki = paid - total;
+
+      if (isNaN(total) || isNaN(paid)) {
+        document.getElementById("result").innerText = "من فضلك أدخل قيم صحيحة";
+      } else if (baki < 0) {
+        document.getElementById("result").innerText = "المبلغ غير كافي!";
+      } else {
+        document.getElementById("result").innerText = "الباقي للزبون: " + baki + " جنيه";
+      }
+    }
+  </script>
+</body>
+</html>

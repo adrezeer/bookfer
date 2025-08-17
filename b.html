@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مكتبتنا – إنشاء هوية ودخول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#0f172a; /* slate-900 */
+            --card:#111827ee; /* gray-900 */
+            --muted:#94a3b8; /* slate-400 */
+            --txt:#e5e7eb; /* gray-200 */
+            --acc:#22c55e; /* green-500 */
+            --warn:#f59e0b; /* amber-500 */
+            --danger:#ef4444; /* red-500 */
+            --primary:#3b82f6; /* blue-500 */
+            --shadow: 0 10px 25px rgba(0,0,0,.35);
+            --radius: 18px;
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+            background: radial-gradient(1000px 600px at 80% -10%, #1f2937 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #111827 0%, transparent 60%), var(--bg);
+            color:var(--txt);font-family:"Cairo", system-ui, sans-serif;
+        }
+        .app{width:min(980px,92vw)}
+        .title{font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:.3px;margin:0 0 16px}
+        .subtitle{color:var(--muted);margin:-4px 0 24px;font-size:clamp(14px,2.2vw,16px)}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+        .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+        .btn{appearance:none;border:none;border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer; color:#fff;background:var(--primary);transition:.2s;box-shadow:0 6px 14px rgba(59,130,246,.35)}
+        .btn:hover{transform:translateY(-1px)}
+        .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+        .btn.secondary{background:#334155}
+        .btn.warn{background:var(--warn)}
+        .btn.danger{background:var(--danger)}
+        .btn.success{background:var(--acc)}
+        .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+        .input{width:100%;padding:14px 14px;border-radius:12px;background:#0b1220;border:1px solid rgba(255,255,255,.08); color:var(--txt);outline:none}
+        .hint{font-size:12px;color:var(--muted)}
+        .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12); font-size:12px;background:rgba(255,255,255,.04)}
+        .pill.good{border-color:#1d4ed8}
+        .pill.warn{border-color:var(--warn)}
+        .pill.bad{border-color:var(--danger)}
+        .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);margin:14px 0}
+        .footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+        .saved-ids{max-height:300px;overflow-y:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;background:#0b1220}
+        .saved-id-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+        .saved-id-info{display:flex;flex-direction:column;gap:2px}
+        .saved-id-number{font-weight:700;color:var(--primary)}
+        .saved-id-status{font-size:10px;color:var(--muted)}
+        .saved-id-actions{display:flex;gap:6px}
+        .mini-btn{padding:4px 8px;font-size:10px;border-radius:6px;border:none;cursor:pointer;font-weight:600}
+        .mini-btn.enter{background:var(--primary);color:white}
+        .mini-btn.delete{background:var(--danger);color:white}
+        /* small helper */
+        .hidden{display:none !important}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1 class="title">مكتبتنا</h1>
+        <p class="subtitle">موقع بسيط لإدارة بطاقات المكتبة: إنشاء هوية 🆔، الدخول، تسجيل عدد الكتب معك، والتنبيه عند التأخير 15 دقيقة.</p>
+
+        <!-- شاشة البداية -->
+        <div id="home" class="grid">
+            <div class="card">
+                <h3>إنشاء هوية جديدة</h3>
+                <p class="hint">اضغط لإنشاء هوية عشوائية وحفظها على جهازك.</p>
+                <button class="btn" onclick="createId()">إنشاء بطاقة جديدة</button>
+                <div class="divider"></div>
+                <div id="newIdWrap" class="row hidden">
+                    <div id="newId" class="pill" style="font-weight:800"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>الدخول بالهوية</h3>
+                <label class="hint" for="loginId">أدخل رقم الهوية ثم اضغط دخول</label>
+                <input id="loginId" class="input" placeholder="مثال: 728391" inputmode="numeric" />
+                <div class="row" style="margin-top:10px">
+                    <button class="btn" onclick="login()">دخول</button>
+                    <button class="btn secondary" onclick="fillLastId()">استخدام آخر هوية</button>
+                </div>
+                <p id="loginMsg" class="hint"></p>
+            </div>
+
+            <div class="card">
+                <h3>الهويات المحفوظة</h3>
+                <p class="hint">جميع الهويات المحفوظة على هذا الجهاز</p>
+                <div id="savedIds" class="saved-ids">
+                    <!-- سيتم ملؤها بـ JavaScript -->
+                </div>
+                <div class="row" style="margin-top:10px">
+                    <button class="btn secondary" onclick="refreshSavedIds()">تحديث</button>
+                    <button class="btn danger" onclick="clearAllIds()">حذف جميع الهويات</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- لوحة المستخدم بعد الدخول -->
+        <div id="dashboard" class="card hidden">
+            <div class="row" style="justify-content:space-between">
+                <div class="row">
+                    <div class="pill">🆔 <b id="d_id"></b></div>
+                    <div id="statusPill" class="pill good">الحالة: جاهز</div>
+                </div>
+                <div class="row">
+                    <button class="btn secondary" onclick="backHome()">الرجوع</button>
+                    <button class="btn danger" onclick="deleteId()">حذف الهوية</button>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid">
+                <div>
+                    <label class="hint">عدد الكتب معك الآن</label>
+                    <input id="booksCount" class="input" inputmode="numeric" placeholder="0" />
+                    <p class="hint">اكتب عدد الكتب التي أخذتها معك.</p>
+                    <div class="row" style="margin-top:10px">
+                        <button id="startBtn" class="btn success" onclick="startBorrow()">تسجيل استلام كتاب</button>
+                        <button id="returnBtn" class="btn warn" onclick="returnBooks()">تسليم الكتاب</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="margin-top:0">المؤقّت</h3>
+                    <p class="hint">المدة المسموحة: 15 دقيقة. بعدها يجب تسليم الكتاب فورًا أو سيتم حذف الهوية.</p>
+                    <div class="row">
+                        <div class="pill">⏳ متبقّي: <b id="countdown">—</b></div>
+                        <div class="pill">⌚ بدأ في: <b id="startedAt">—</b></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="footer">يتم حفظ البيانات محليًا على جهازك. لا توجد قاعدة بيانات خارجية.</div>
+        </div>
+    </div>
+
+    <script>
+        // ====== تخزين محلي ======
+        const STORE_KEY = 'libraryUsers_v1';
+        const LAST_ID_KEY = 'libraryLastId_v1';
+        const LIMIT_MS = 15 * 60 * 1000; // 15 دقيقة
+
+        function loadStore(){
+            try{
+                return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+            } catch{
+                return {};
+            }
+        }
+
+        function saveStore(obj){
+            localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+        }
+
+        function getUser(id){
+            return loadStore()[id];
+        }
+
+        function setUser(id, data){
+            const s = loadStore();
+            s[id] = data;
+            saveStore(s);
+        }
+
+        function removeUser(id){
+            const s = loadStore();
+            delete s[id];
+            saveStore(s);
+        }
+
+        // ====== عناصر DOM ======
+        const el = id => document.getElementById(id);
+
+        // ====== واجهة البداية ======
+        function createId(){
+            const id = (''+Math.floor(100000 + Math.random()*900000));
+            const now = Date.now();
+            setUser(id, {
+                id,
+                createdAt: now,
+                books: 0,
+                borrowStart: null
+            });
+            localStorage.setItem(LAST_ID_KEY, id);
+            el('newId').textContent = id;
+            el('newIdWrap').classList.remove('hidden');
+            
+            // تحديث قائمة الهويات المحفوظة
+            setTimeout(() => refreshSavedIds(), 100);
+            
+            // عرض رسالة قصيرة
+            flashLoginMsg(`تم إنشاء هوية جديدة: ${id}`);
+        }
+
+        function copyNewId(){
+            const id = el('newId').textContent.trim();
+            if(!id) return;
+            navigator.clipboard.writeText(id);
+            flashLoginMsg('✔ تم نسخ الهوية إلى الحافظة');
+        }
+
+        function fillLastId(){
+            const last = localStorage.getItem(LAST_ID_KEY);
+            if(last){
+                el('loginId').value = last;
+                flashLoginMsg('تم ملء آخر هوية مستخدمة.');
+            } else {
+                flashLoginMsg('لا توجد هوية محفوظة مسبقًا.');
+            }
+        }
+
+        function flashLoginMsg(txt){
+            el('loginMsg').textContent = txt;
+            setTimeout(()=> el('loginMsg').textContent = '', 4000);
+        }
+
+        function login(){
+            const id = el('loginId').value.trim();
+            if(!id) return flashLoginMsg('من فضلك أدخل الهوية.');
+            
+            const user = getUser(id);
+            if(!user) return flashLoginMsg('الهوية غير موجودة. أنشئ هوية جديدة أولًا.');
+            
+            localStorage.setItem(LAST_ID_KEY, id);
+            openDashboard(user);
+        }
+
+        function backHome(){
+            el('dashboard').classList.add('hidden');
+            el('home').classList.remove('hidden');
+            stopTick();
+            refreshSavedIds(); // تحديث القائمة عند العودة
+        }
+
+        // ====== لوحة التحكم ======
+        let currentUser = null;
+        let tickHandle = null;
+
+        function openDashboard(user){
+            currentUser = user;
+            el('home').classList.add('hidden');
+            el('dashboard').classList.remove('hidden');
+            el('d_id').textContent = user.id;
+            el('booksCount').value = user.books || 0;
+            renderState();
+            startTick();
+        }
+
+        function renderState(){
+            const u = getUser(currentUser.id) || currentUser;
+            currentUser = u; // sync
+            
+            const borrowing = !!u.borrowStart;
+            const overdue = borrowing && (Date.now() - u.borrowStart > LIMIT_MS);
+            
+            // أزرار
+            el('startBtn').disabled = borrowing; // لا يمكن البدء مرتين
+            el('returnBtn').disabled = !borrowing; // لا يمكن التسليم إن لم يبدأ
+            
+            // الحالة
+            const pill = el('statusPill');
+            if(!borrowing){
+                pill.className = 'pill good';
+                pill.textContent = 'الحالة: جاهز';
+            } else if(overdue){
+                pill.className = 'pill bad';
+                pill.textContent = 'الحالة: متأخر! يجب التسليم أو سيتم حذف الهوية';
+            } else {
+                pill.className = 'pill warn';
+                pill.textContent = 'الحالة: قيد الاستلام';
+            }
+            
+            // المؤقت
+            if(u.borrowStart){
+                el('startedAt').textContent = new Date(u.borrowStart).toLocaleTimeString('ar-EG');
+                const left = Math.max(0, LIMIT_MS - (Date.now() - u.borrowStart));
+                el('countdown').textContent = formatTime(left);
+            } else {
+                el('startedAt').textContent = '—';
+                el('countdown').textContent = '—';
+            }
+            
+            // سياسة الحذف عند التأخير
+            if(overdue){
+                // عند التأخير: إتاحة خيارين فقط عمليًا
+                el('startBtn').disabled = true;
+                // يمكن للمستخدم إما تسليم الآن أو حذف الهوية
+            }
+        }
+
+        function startBorrow(){
+            const books = parseInt(el('booksCount').value || '0', 10);
+            if(isNaN(books) || books <= 0){
+                alert('من فضلك أدخل رقمًا صحيحًا لعدد الكتب (> 0).');
+                return;
+            }
+            
+            const u = getUser(currentUser.id);
+            u.books = books;
+            u.borrowStart = Date.now();
+            setUser(u.id, u);
+            renderState();
+        }
+
+        function returnBooks(){
+            const u = getUser(currentUser.id);
+            if(!u.borrowStart){
+                alert('لا توجد عملية استلام مسجلة.');
+                return;
+            }
+            
+            u.borrowStart = null;
+            // يمكن إبقاء عدد الكتب كما هو أو تصفيره حسب السياسة. سنصفره عند التسليم.
+            u.books = 0;
+            setUser(u.id, u);
+            el('booksCount').value = 0;
+            renderState();
+        }
+
+function deleteId(){
+    if(!currentUser) return;
+    deleteSingleId(currentUser.id); // استخدم نفس منطق الحذف
+    currentUser = null;
+    backHome();
+}
+
+
+
+
+
+        // ====== إدارة الهويات المتعددة ======
+        function refreshSavedIds(){
+            const container = el('savedIds');
+            const allUsers = loadStore();
+            const userIds = Object.keys(allUsers);
+            
+            if(userIds.length === 0){
+                container.innerHTML = '<div class="empty-state">لا توجد هويات محفوظة</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            userIds.sort((a, b) => {
+                const userA = allUsers[a];
+                const userB = allUsers[b];
+                return (userB.createdAt || 0) - (userA.createdAt || 0); // الأحدث أولاً
+            });
+            
+            userIds.forEach(id => {
+                const user = allUsers[id];
+                const item = document.createElement('div');
+                item.className = 'saved-id-item';
+                
+                // تحديد حالة المستخدم
+                let status = 'متاح';
+                let statusClass = 'good';
+                
+                if(user.borrowStart){
+                    const elapsed = Date.now() - user.borrowStart;
+                    const remaining = LIMIT_MS - elapsed;
+                    
+                    if(remaining <= 0){
+                        status = 'متأخر!';
+                        statusClass = 'bad';
+                    } else {
+                        status = `يقرأ (${formatTime(remaining)} متبقي)`;
+                        statusClass = 'warn';
+                    }
+                }
+                
+                item.innerHTML = `
+                    <div class="saved-id-info">
+                        <div class="saved-id-number">🆔 ${id}</div>
+                        <div class="saved-id-status pill ${statusClass}">${status}</div>
+                    </div>
+                    <div class="saved-id-actions">
+                        <button class="mini-btn enter" data-id="${id}" data-action="login">دخول</button>
+                        <button class="mini-btn delete" data-id="${id}" data-action="delete">حذف</button>
+                    </div>
+                `;
+                
+                // إضافة event listeners للأزرار
+                const loginBtn = item.querySelector('[data-action="login"]');
+                const deleteBtn = item.querySelector('[data-action="delete"]');
+                
+                loginBtn.addEventListener('click', () => quickLogin(id));
+                deleteBtn.addEventListener('click', () => deleteSingleId(id));
+                
+                container.appendChild(item);
+            });
+        }
+
+        function quickLogin(id){
+            const user = getUser(id);
+            if(!user){
+                flashLoginMsg('الهوية غير موجودة.');
+                refreshSavedIds();
+                return;
+            }
+            
+            localStorage.setItem(LAST_ID_KEY, id);
+            openDashboard(user);
+        }
+
+        function deleteSingleId(id){
+            const user = getUser(id);
+            if(!user) {
+                refreshSavedIds();
+                return;
+            }
+            
+            const ok = confirm(`هل أنت متأكد من حذف الهوية ${id}؟`);
+            if(!ok) return;
+            
+            removeUser(id);
+            if(getLastId() === id){
+                clearLastId();
+            }
+            
+            refreshSavedIds();
+            flashLoginMsg(`تم حذف الهوية ${id}`);
+        }
+
+        function clearAllIds(){
+            const allUsers = loadStore();
+            const count = Object.keys(allUsers).length;
+            
+            if(count === 0){
+                flashLoginMsg('لا توجد هويات لحذفها.');
+                return;
+            }
+            
+            const ok = confirm(`سيتم حذف جميع الهويات المحفوظة (${count} هوية). هل أنت متأكد؟\n\nتحذير: لا يمكن التراجع عن هذا الإجراء!`);
+            if(!ok) return;
+            
+            clearStore();
+            clearLastId();
+            
+            if(currentUser){
+                currentUser = null;
+                backHome();
+            }
+            
+            refreshSavedIds();
+            flashLoginMsg(`تم حذف ${count} هوية بنجاح.`);
+        }
+
+        // دوال مساعدة للتخزين
+        function getLastId(){
+            return localStorage.getItem(LAST_ID_KEY);
+        }
+
+        function clearLastId(){
+            localStorage.removeItem(LAST_ID_KEY);
+        }
+
+        function clearStore(){
+            localStorage.removeItem(STORE_KEY);
+        }
+
+        function startTick(){
+            stopTick();
+            tickHandle = setInterval(()=>{
+                autoDeleteIfOverdue();
+                renderState();
+            }, 1000);
+        }
+
+        function stopTick(){
+            if(tickHandle){
+                clearInterval(tickHandle);
+                tickHandle = null;
+            }
+        }
+
+        function autoDeleteIfOverdue(){
+            if(!currentUser) return;
+            
+            const u = getUser(currentUser.id);
+            if(u && u.borrowStart && (Date.now() - u.borrowStart > LIMIT_MS)){
+                // إذا تأخر المستخدم أكثر من 15 دقيقة: نحذّر أولاً ثم نعرض تأكيد الحذف
+                // لإتباع طلبك: "لازم يرجعه أو نحذف الـ ID" — سنظهر تأكيد الحذف تلقائيًا.
+                const choice = confirm('انتهت مدة 15 دقيقة دون تسليم. يجب تسليم الكتاب الآن. إذا لم يتم التسليم، سيتم حذف الهوية.\n\nاضغط موافق لحذف الهوية، أو إلغاء لتسليم الكتاب الآن.');
+                
+                if(choice){
+                    // حذف
+                    deleteId();
+                } else {
+                    // يختار التسليم الآن
+                    returnBooks();
+                }
+            }
+        }
+
+        function formatTime(ms){
+            const s = Math.floor(ms/1000);
+            const mm = String(Math.floor(s/60)).padStart(2,'0');
+            const ss = String(s%60).padStart(2,'0');
+            return mm + ':' + ss;
+        }
+
+        // تحسين صغير: دخول تلقائي إلى آخر هوية عند التحديث (اختياري)
+        (function autoLogin(){
+            // تحديث قائمة الهويات المحفوظة عند تحميل الصفحة
+            refreshSavedIds();
+            
+            const last = localStorage.getItem(LAST_ID_KEY);
+            if(!last) return;
+            const u = getUser(last);
+            if(u){
+                openDashboard(u);
+            }
+        })();
+    </script>
+</body>
+</html>
